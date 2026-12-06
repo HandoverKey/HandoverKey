@@ -35,13 +35,22 @@ export class JobScheduler {
     const queueName = this.getQueueName(jobType);
     const queue = getQueue(queueName);
 
-    const job = await queue.add(jobType, data, {
-      priority: options?.priority,
-      delay: options?.delay,
-      attempts: options?.attempts,
-      backoff: options?.backoff,
-      repeat: options?.repeat,
-    });
+    const job = options?.repeat
+      ? await queue.upsertJobScheduler(jobType, options.repeat, {
+          name: jobType,
+          data,
+          opts: {
+            priority: options?.priority,
+            attempts: options?.attempts,
+            backoff: options?.backoff,
+          },
+        })
+      : await queue.add(jobType, data, {
+          priority: options?.priority,
+          delay: options?.delay,
+          attempts: options?.attempts,
+          backoff: options?.backoff,
+        });
 
     logger.info(
       {
@@ -281,13 +290,13 @@ export class JobScheduler {
       endDate?: number | null;
       tz?: string | null;
       pattern?: string | null;
-      every?: string | null;
+      every?: number | null;
     }>
   > {
     const queueName = this.getQueueName(jobType);
     const queue = getQueue(queueName);
 
-    return queue.getRepeatableJobs();
+    return queue.getJobSchedulers();
   }
 
   /**
@@ -300,7 +309,7 @@ export class JobScheduler {
     const queueName = this.getQueueName(jobType);
     const queue = getQueue(queueName);
 
-    await queue.removeRepeatableByKey(repeatJobKey);
+    await queue.removeJobScheduler(repeatJobKey);
     logger.info({ jobType, repeatJobKey }, "Repeatable job removed");
   }
 }

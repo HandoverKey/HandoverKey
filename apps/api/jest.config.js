@@ -13,7 +13,7 @@ module.exports = {
       },
     ],
   },
-  transformIgnorePatterns: ["node_modules/(?!(uuid|@handoverkey)/)"],
+  transformIgnorePatterns: ["node_modules/(?!(uuid|@handoverkey|kysely)/)"],
   moduleNameMapper: {
     "^@handoverkey/shared$": "<rootDir>/../../packages/shared/src/index.ts",
     "^@handoverkey/shared/src/(.*)$": "<rootDir>/../../packages/shared/src/$1",

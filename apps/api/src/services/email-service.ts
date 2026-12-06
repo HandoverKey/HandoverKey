@@ -1,4 +1,4 @@
-import nodemailer from "nodemailer";
+import nodemailer, { type Transporter } from "nodemailer";
 import type SMTPTransport from "nodemailer/lib/smtp-transport";
 import { readFileSync } from "fs";
 import { join } from "path";
@@ -51,7 +51,7 @@ class TemplateEngine {
 }
 
 export class EmailService {
-  private transporter: nodemailer.Transporter;
+  private transporter: Transporter;
   private templateEngine: TemplateEngine;
 
   constructor() {
