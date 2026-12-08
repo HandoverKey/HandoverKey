@@ -5,7 +5,9 @@
  * XSS, SQL injection, and other injection attacks.
  */
 
+import { URL } from "node:url";
 import { neutralizeText, stripTags } from "./text-sanitizer";
+
 /**
  * Sanitize HTML content by removing dangerous tags and attributes
  * Uses a whitelist approach for maximum security
@@ -81,7 +83,6 @@ export function sanitizeUrl(url: string): string | null {
     }
 
     // Validate URL format
-
     const urlObj = new URL(trimmed);
 
     // Only allow http and https protocols
