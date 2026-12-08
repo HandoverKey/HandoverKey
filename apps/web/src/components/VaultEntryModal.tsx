@@ -1,6 +1,7 @@
-import React, { Fragment, useState, useEffect } from "react";
+import React, { Fragment, useState, useEffect, useMemo } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { XMarkIcon } from "@heroicons/react/24/outline";
+import { createDownloadUrl } from "../utils/data-url";
 
 export interface VaultEntryData {
   name: string;
@@ -52,6 +53,19 @@ const VaultEntryModal: React.FC<VaultEntryModalProps> = ({
       }
     }
   }, [isOpen, initialData]);
+
+  // The download link only ever receives a blob: URL built from validated base64 data,
+  // never the text a user typed into the secret field.
+  const downloadUrl = useMemo(
+    () => (type === "file" ? createDownloadUrl(secret) : null),
+    [type, secret],
+  );
+
+  useEffect(() => {
+    return () => {
+      if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+    };
+  }, [downloadUrl]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -278,9 +292,9 @@ const VaultEntryModal: React.FC<VaultEntryModalProps> = ({
                                     </p>
                                   </div>
                                 </div>
-                                {secret && (
+                                {downloadUrl && (
                                   <a
-                                    href={secret}
+                                    href={downloadUrl}
                                     download={fileName}
                                     className="ml-4 text-sm font-medium text-gray-900 dark:text-white underline underline-offset-4 decoration-amber-500 hover:decoration-2"
                                   >

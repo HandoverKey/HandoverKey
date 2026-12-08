@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { ZodError, ZodSchema, ZodIssue } from "zod";
+import { neutralizeText } from "./text-sanitizer";
 
 // Extend Express Request type to include id property
 declare module "express-serve-static-core" {
@@ -27,28 +28,6 @@ interface ValidationErrorResponse {
 }
 
 /**
- * List of dangerous patterns to remove from strings
- */
-const DANGEROUS_PATTERNS = [
-  // Script tags and content
-  /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi,
-  // All HTML tags
-  /<[^>]+>/g,
-  // JavaScript protocol
-  /javascript:/gi,
-  // Data protocol (can be used for XSS)
-  /data:text\/html/gi,
-  // Event handlers
-  /on\w+\s*=/gi,
-  // VBScript protocol
-  /vbscript:/gi,
-  // File protocol
-  /file:/gi,
-  // Null bytes
-  /\0/g,
-];
-
-/**
  * Sanitize string values to prevent XSS attacks
  * Removes HTML tags, script content, and dangerous patterns
  *
@@ -61,12 +40,8 @@ function sanitizeValue(
   options: { preserveWhitespace?: boolean; maxLength?: number } = {},
 ): unknown {
   if (typeof value === "string") {
-    let sanitized = value;
-
-    // Apply all dangerous pattern removals
-    for (const pattern of DANGEROUS_PATTERNS) {
-      sanitized = sanitized.replace(pattern, "");
-    }
+    // Strip markup and neutralise script schemes and event handlers
+    let sanitized = neutralizeText(value);
 
     // Remove control characters except newlines and tabs if preserving whitespace
     if (options.preserveWhitespace) {
@@ -97,10 +72,8 @@ function sanitizeValue(
       .replace(/&#x27;/g, "'")
       .replace(/&amp;/g, "&");
 
-    // Re-apply dangerous pattern removal after decoding
-    for (const pattern of DANGEROUS_PATTERNS) {
-      sanitized = sanitized.replace(pattern, "");
-    }
+    // Re-apply after decoding: entities such as &lt;script&gt; are markup again
+    sanitized = neutralizeText(sanitized);
 
     return sanitized;
   }

@@ -5,6 +5,7 @@
  * XSS, SQL injection, and other injection attacks.
  */
 
+import { neutralizeText, stripTags } from "./text-sanitizer";
 /**
  * Sanitize HTML content by removing dangerous tags and attributes
  * Uses a whitelist approach for maximum security
@@ -15,7 +16,7 @@
 export function sanitizeHtml(html: string): string {
   // Remove all HTML tags - we don't allow any HTML in user input
   // If you need to allow specific tags, use a library like DOMPurify
-  return html.replace(/<[^>]*>/g, "");
+  return stripTags(html);
 }
 
 /**
@@ -80,7 +81,7 @@ export function sanitizeUrl(url: string): string | null {
     }
 
     // Validate URL format
-    // eslint-disable-next-line no-undef
+
     const urlObj = new URL(trimmed);
 
     // Only allow http and https protocols
@@ -275,11 +276,7 @@ export function sanitizeStringArray(
       }
 
       // Remove HTML and dangerous patterns
-      let clean = item
-        .replace(/<[^>]*>/g, "")
-        .replace(/javascript:/gi, "")
-        .replace(/on\w+\s*=/gi, "")
-        .trim();
+      let clean = neutralizeText(item).trim();
 
       // Limit length
       if (clean.length > maxLength) {
