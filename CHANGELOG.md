@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.2](https://github.com/HandoverKey/HandoverKey/compare/v1.5.1...v1.5.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* **api:** add ioredis, which BullMQ 6 no longer installs ([7ed3536](https://github.com/HandoverKey/HandoverKey/commit/7ed35360cf851490f0da1037f1f04ed82b69af30))
+* **api:** import URL from node:url instead of a lint-disable the hook removes ([9c185b1](https://github.com/HandoverKey/HandoverKey/commit/9c185b12f761bc99f9751bc5320bfd92ed1f5eff))
+* **deps:** replace ts-node-dev with tsx ([7a1bf65](https://github.com/HandoverKey/HandoverKey/commit/7a1bf65cd1f9f42ac73ebef289d0eee309b5bec9))
+* **deps:** resolve the 8 Dependabot alerts ([f8843ff](https://github.com/HandoverKey/HandoverKey/commit/f8843ff69e79880c99da60cd7288e1f1f5a02bf6))
+* **security:** resolve CodeQL alerts in sanitizers, vault modal and stale workflow ([25c7cb0](https://github.com/HandoverKey/HandoverKey/commit/25c7cb0bbc840c5f6a0da6c1ef72ba6a377896ee))
+
 ## [1.5.1](https://github.com/HandoverKey/HandoverKey/compare/v1.5.0...v1.5.1) (2026-09-12)
 
 
